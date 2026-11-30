@@ -1,0 +1,149 @@
+PRO1
+------- 
+Chef wants to implement a stack that follows the Last-In-First-Out (LIFO) principle using only two queues.
+Queues support operations such as push to back, pop or peek from front, size, and isEmpty.
+Chef needs to design a stack using only queue operations such that it behaves exactly like a normal stack.
+
+
+
+CODE
+-----------
+
+
+
+#include <stdio.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_SIZE 105
+
+typedef struct {
+    int data[MAX_SIZE];
+    int front;
+    int rear;
+} Queue;
+
+void initQueue(Queue *q) {
+    q->front = 0;
+    q->rear = 0;
+}
+
+bool isQueueEmpty(Queue *q) {
+    return q->front == q->rear;
+}
+
+void enqueue(Queue *q, int val) {
+    q->data[q->rear++] = val;
+}
+
+int dequeue(Queue *q) {
+    return q->data[q->front++];
+}
+
+int frontQueue(Queue *q) {
+    return q->data[q->front];
+}
+
+typedef struct {
+    Queue q1;
+    Queue q2;
+} StackUsingQueues;
+
+StackUsingQueues* createStack() {
+    StackUsingQueues *s = (StackUsingQueues*)malloc(sizeof(StackUsingQueues));
+    initQueue(&s->q1);
+    initQueue(&s->q2);
+    return s;
+}
+
+void push(StackUsingQueues *s, int x) {
+    // 1. Push element to q2
+    enqueue(&s->q2, x);
+    
+    // 2. Move all elements from q1 to q2
+    while (!isQueueEmpty(&s->q1)) {
+        enqueue(&s->q2, dequeue(&s->q1));
+    }
+    
+    // 3. Swap the queues
+    Queue temp = s->q1;
+    s->q1 = s->q2;
+    s->q2 = temp;
+    
+    // 4. Reset q2's pointers since it is now empty
+    initQueue(&s->q2);
+}
+
+int pop(StackUsingQueues *s) {
+    return dequeue(&s->q1);
+}
+
+int top(StackUsingQueues *s) {
+    return frontQueue(&s->q1);
+}
+
+bool empty(StackUsingQueues *s) {
+    return isQueueEmpty(&s->q1);
+}
+
+
+
+
+PRO 2
+-------
+Chef wants to implement a queue that follows the First-In-First-Out (FIFO) principle using only two stacks.
+Stacks support operations such as push, pop, peek, size, and isEmpty.
+
+Chef needs to design a queue using only stack operations such that it behaves exactly like a normal queue and each operation runs in amortized 
+O
+(
+1
+)
+O(1) time.
+
+
+
+
+CODE 2
+--------
+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+
+void pushElement(QueueUsingStacks* q, int x) {
+    q->inStack = (int*)realloc(
+        q->inStack, sizeof(int) * (q->inTop + 2)
+    );
+    q->inStack[++q->inTop] = x;
+}
+
+int popElement(QueueUsingStacks* q) {
+    if (q->outTop == -1) {
+        while (q->inTop != -1) {
+            q->outStack = (int*)realloc(
+                q->outStack, sizeof(int) * (q->outTop + 2)
+            );
+            q->outStack[++q->outTop] = q->inStack[q->inTop--];
+        }
+    }
+    return q->outStack[q->outTop--];
+}
+
+int peekElement(QueueUsingStacks* q) {
+    if (q->outTop == -1) {
+        while (q->inTop != -1) {
+            q->outStack = (int*)realloc(
+                q->outStack, sizeof(int) * (q->outTop + 2)
+            );
+            q->outStack[++q->outTop] = q->inStack[q->inTop--];
+        }
+    }
+    return q->outStack[q->outTop];
+}
+
+bool isEmptyResult(QueueUsingStacks* q) {
+    return q->inTop == -1 && q->outTop == -1;
+}
